@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>SmartDoc Vault Pro — Document Scanner &amp; Authenticity Guard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class='container'>
+    <div class='topbar'>
+      <div class='brand'>
+        <h1>SmartDoc Vault Pro</h1>
+        <p>Scan, Verify Authenticity &amp; Securely Store Official Documents</p>
+      </div>
+      <div class='top-actions'>
+        <span class='badge' id='proBadge'>FREE TIER (2 Docs Max)</span>
+        <button class='btn btn-gold btn-sm' id='btnOpenPay'>Unlock Lifetime ($10)</button>
+        <button class='btn btn-ghost btn-sm' id='btnPinSetup'>🔒 Vault PIN</button>
+        <button class='btn btn-ghost btn-sm' id='btnBackup'>💾 Backup</button>
+      </div>
+    </div>
+
+    <div class='main-grid'>
+      <div class='panel'>
+        <h2>1. Scan &amp; Authenticate Document</h2>
+        <div class='drop-zone' id='dropZone'>
+          <strong>Tap to Upload Document Image or Drag &amp; Drop</strong>
+          <p>Supports National IDs, Passports, Receipts, Certificates &amp; Contracts</p>
+          <input type='file' id='fileInput' accept='image/*' style='display:none;' />
+          <div class='capture-actions'>
+            <button type='button' class='btn btn-accent btn-sm' id='btnOpenCam'>📷 Use Live Camera</button>
+            <button type='button' class='btn btn-ghost btn-sm' id='btnUploadTrigger'>📁 Choose File</button>
+          </div>
+        </div>
+
+        <div class='preview-box'>
+          <span id='scanPlaceholder' style='color:var(--muted); font-size:0.88rem;'>No document scanned yet</span>
+          <canvas id='previewCanvas'></canvas>
+        </div>
+
+        <div class='filter-row' id='filterRow' style='display:none;'>
+          <button class='chip active' data-filter='original'>Original</button>
+          <button class='chip' data-filter='magic'>Magic Scan</button>
+          <button class='chip' data-filter='bw'>B&amp;W Ink</button>
+          <button class='chip' data-filter='bright'>Brighten</button>
+        </div>
+
+        <div class='form-row'>
+          <input type='text' id='docTitle' placeholder='Document Title (e.g. National ID)' />
+          <select id='docCategory'>
+            <option value='National ID'>National ID</option>
+            <option value='Passport'>Passport</option>
+            <option value='Certificate'>Certificate / Diploma</option>
+            <option value='Receipt'>Business Receipt</option>
+            <option value='Contract'>Contract / Land Title</option>
+          </select>
+        </div>
+        <div style='margin-bottom:12px;'>
+          <input type='text' id='docIdNum' placeholder='Optional ID / Reference No. (for format validation)' />
+        </div>
+
+        <button class='btn btn-primary' id='btnAnalyzeSave' style='width:100%; justify-content:center;'>
+          🛡️ Verify Authenticity &amp; Store in Vault
+        </button>
+
+        <div class='analysis-card' id='analysisCard'>
+          <div style='display:flex; justify-content:space-between; align-items:center;'>
+            <strong id='analysisStatus'>Screening Result</strong>
+            <strong id='analysisScore'>0%</strong>
+          </div>
+          <div id='analysisDetails' style='margin-top:8px;'></div>
+        </div>
+      </div>
+
+      <div class='panel'>
+        <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;'>
+          <h2 style='margin:0;'>2. Verified Document Vault (<span id='vaultCountBadge'>0</span>)</h2>
+          <span style='font-size:0.75rem; color:var(--muted);'>Only passed scans are stored</span>
+        </div>
+        <div class='form-row'>
+          <input type='text' id='searchDocs' placeholder='Search stored documents...' />
+          <select id='filterCatDocs'>
+            <option value=''>All Categories</option>
+            <option value='National ID'>National ID</option>
+            <option value='Passport'>Passport</option>
+            <option value='Certificate'>Certificate / Diploma</option>
+            <option value='Receipt'>Business Receipt</option>
+            <option value='Contract'>Contract / Land Title</option>
+          </select>
+        </div>
+        <div class='vault-grid' id='vaultGrid'></div>
+      </div>
+    </div>
+  </div>
+
+  <div class='modal' id='cameraModal'>
+    <div class='modal-box'>
+      <h3 style='margin-bottom:12px;'>Live Document Scanner</h3>
+      <video id='videoEl' autoplay playsinline></video>
+      <div style='display:flex; gap:10px;'>
+        <button class='btn btn-primary' id='btnSnapCam' style='flex:1; justify-content:center;'>📸 Capture Scan</button>
+        <button class='btn btn-ghost' id='btnCloseCam'>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class='modal' id='payModal'>
+    <div class='modal-box'>
+      <h2 style='color:#fbbf24; margin-bottom:6px;'>Upgrade to SmartDoc Pro — $10</h2>
+      <p style='font-size:0.86rem; color:var(--muted); margin-bottom:14px; line-height:1.5;'>
+        Pay once, own forever. Unlock unlimited verified document storage, PDF/Print exports, and Vault PIN protection.
+      </p>
+      <div style='background:rgba(255,255,255,0.05); padding:12px; border-radius:12px; margin-bottom:14px; font-size:0.84rem; line-height:1.6;'>
+        <div>✓ Unlimited Encrypted Local Vault Storage</div>
+        <div>✓ Anti-Tamper &amp; Forgery Pre-Screening Engine</div>
+        <div>✓ HD Magic Scan &amp; Print-to-PDF Export</div>
+      </div>
+      <button class='btn btn-gold' id='btnSimulatePay' style='width:100%; justify-content:center; margin-bottom:12px; padding:12px;'>
+        💳 Pay $10 One-Time (Demo Checkout)
+      </button>
+      <div style='display:flex; gap:8px;'>
+        <input type='text' id='licenseInput' placeholder='Or enter License Key (try: SMART10)' />
+        <button class='btn btn-accent' id='btnApplyKey'>Activate</button>
+      </div>
+      <button class='btn btn-ghost btn-sm' id='btnClosePay' style='width:100%; justify-content:center; margin-top:12px;'>Close</button>
+    </div>
+  </div>
+
+  <div class='modal' id='pinModal'>
+    <div class='modal-box'>
+      <h3 style='margin-bottom:8px;'>Vault Privacy Lock</h3>
+      <p style='font-size:0.84rem; color:var(--muted); margin-bottom:12px;'>Enter your Vault PIN to access stored documents.</p>
+      <input type='password' id='pinInput' placeholder='Enter PIN...' style='margin-bottom:12px;' />
+      <button class='btn btn-primary' id='btnUnlockPin' style='width:100%; justify-content:center;'>Unlock Vault</button>
+    </div>
+  </div>
+
+  <div id='printArea'></div>
+
+  <script src="app-scan.js"></script>
+  <script src="app-vault.js"></script>
+</body>
+</html>

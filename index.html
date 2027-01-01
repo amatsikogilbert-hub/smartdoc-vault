@@ -1,145 +1,49 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang="en">
 <head>
-  <meta charset='UTF-8' />
-  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
-  <title>SmartDoc Vault Pro — Document Scanner &amp; Authenticity Guard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10100f" />
+  <meta name="description" content="A local browser prototype for scanning, organizing and reviewing document images." />
+  <title>SmartDoc Vault — Document workspace</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div role="note" style="background:#fff3cd;color:#332500;border:2px solid #bd8200;padding:14px 18px;font:16px/1.5 system-ui,sans-serif;text-align:center;"><strong>Prototype only:</strong> Do not upload sensitive documents. Documents are not encrypted; authenticity checks do not prove a document is genuine. Payment and licence features are for demonstration only.</div>
-  <div class='container'>
-    <div class='topbar'>
-      <div class='brand'>
-        <h1>SmartDoc Vault Pro</h1>
-        <p>Scan, Verify Authenticity &amp; Securely Store Official Documents</p>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <div class="prototype-notice" role="note"><span class="notice-mark" aria-hidden="true">!</span><p><strong>Prototype — not for sensitive documents.</strong> Files and PINs are stored in this browser without encryption. Scan checks are image-quality heuristics only; they cannot confirm authenticity or detect every alteration. Payment and licence controls are demos.</p></div>
+  <div class="container">
+    <header class="topbar">
+      <a class="brand" href="#main" aria-label="SmartDoc Vault home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><span class="brand-name">SmartDoc <b>Vault</b></span><span class="brand-caption">Document workspace</span></span></a>
+      <div class="top-actions"><span class="badge" id="proBadge" aria-live="polite">FREE TIER (0/2 Docs)</span><button class="btn btn-gold btn-sm" id="btnOpenPay" type="button">Explore Pro demo</button><button class="btn btn-ghost btn-sm" id="btnPinSetup" type="button" aria-label="Set the demo PIN lock">Demo PIN lock</button><button class="btn btn-ghost btn-sm" id="btnBackup" type="button">Export backup</button></div>
+    </header>
+    <main id="main">
+      <section class="welcome-row" aria-labelledby="pageTitle"><div><p class="eyebrow">YOUR DOCUMENTS, IN ONE PLACE</p><h1 id="pageTitle">A calmer way to keep<br class="desktop-break" /> your paperwork in order.</h1><p class="intro">Scan a copy, review its image quality, then keep it in your browser-based vault.</p></div><div class="local-chip"><span class="status-dot" aria-hidden="true"></span><span><strong>Browser storage</strong><small>This device only · not encrypted</small></span></div></section>
+      <div class="main-grid">
+        <section class="panel scan-panel" aria-labelledby="scanHeading">
+          <div class="section-heading"><div><p class="eyebrow">01 / CAPTURE</p><h2 id="scanHeading">Add a document</h2></div><span class="step-icon" aria-hidden="true">↗</span></div>
+          <p class="panel-copy">Choose an image or use your camera. Your image stays in this browser unless you export a backup.</p>
+          <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Choose a document image or drop one here"><div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><strong>Drop an image here</strong><span class="drop-sub">or choose a file from your device</span><input type="file" id="fileInput" accept="image/*" hidden aria-label="Choose a document image" /><div class="capture-actions"><button type="button" class="btn btn-gold" id="btnUploadTrigger">Choose image</button><button type="button" class="btn btn-ghost" id="btnOpenCam">Use camera</button></div><p class="micro-copy">Image files only · JPG, PNG, WebP</p></div>
+          <div class="preview-wrap"><div class="preview-label"><span>IMAGE PREVIEW</span><span id="previewHint">Nothing selected</span></div><div class="preview-box"><span id="scanPlaceholder">Your selected document image will appear here.</span><canvas id="previewCanvas" aria-label="Preview of the selected document image"></canvas></div></div>
+          <div class="filter-block"><div class="preview-label"><span>QUICK ADJUSTMENTS</span><span>For readability only</span></div><div class="filter-row" id="filterRow" style="display:none;"><button class="chip active" type="button" data-filter="original" aria-pressed="true">Original</button><button class="chip" type="button" data-filter="magic" aria-pressed="false">Contrast</button><button class="chip" type="button" data-filter="bw" aria-pressed="false">Black &amp; white</button><button class="chip" type="button" data-filter="bright" aria-pressed="false">Brighten</button></div></div>
+          <div class="form-row"><label>Document name<input type="text" id="docTitle" placeholder="e.g. Rent receipt" autocomplete="off" /></label><label>Category<select id="docCategory"><option value="National ID">National ID</option><option value="Passport">Passport</option><option value="Certificate">Certificate / Diploma</option><option value="Receipt">Business Receipt</option><option value="Contract">Contract / Land Title</option></select></label></div>
+          <label class="field-label" for="docIdNum">Reference number <span>(optional)</span></label><input type="text" id="docIdNum" placeholder="For a basic format check only" autocomplete="off" />
+          <button class="btn btn-primary save-button" id="btnAnalyzeSave" type="button"><span aria-hidden="true">＋</span> Review image &amp; save copy</button><p class="helper-note">This review checks image properties and a reference-number format. A good result does not mean a document is genuine.</p>
+          <div class="analysis-card" id="analysisCard" role="status" aria-live="polite"><div class="analysis-top"><strong id="analysisStatus">Image quality review</strong><strong id="analysisScore">0%</strong></div><div class="meter-track"><span id="analysisMeter"></span></div><div id="analysisDetails" class="analysis-details"></div></div><p class="feedback" id="appFeedback" role="status" aria-live="polite"></p>
+        </section>
+        <section class="panel vault-panel" aria-labelledby="vaultHeading">
+          <div class="section-heading"><div><p class="eyebrow">02 / ORGANIZE</p><h2 id="vaultHeading">Your vault <span class="count-bubble" id="vaultCountBadge">0</span></h2></div><span class="step-icon" aria-hidden="true">▤</span></div>
+          <p class="panel-copy">Saved images remain in this browser’s local storage. Export a backup before clearing browser data.</p>
+          <div class="vault-tools"><label class="search-wrap"><span class="sr-only">Search saved documents</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input type="search" id="searchDocs" placeholder="Search your documents" /></label><label><span class="sr-only">Filter by category</span><select id="filterCatDocs"><option value="">All categories</option><option value="National ID">National ID</option><option value="Passport">Passport</option><option value="Certificate">Certificate / Diploma</option><option value="Receipt">Business Receipt</option><option value="Contract">Contract / Land Title</option></select></label></div>
+          <div class="vault-grid" id="vaultGrid" aria-live="polite"></div><div class="vault-foot"><span class="vault-foot-icon" aria-hidden="true">⌂</span><p><strong>Stored on this device</strong><br />No account sync or encryption is provided in this prototype.</p></div>
+        </section>
       </div>
-      <div class='top-actions'>
-        <span class='badge' id='proBadge'>FREE TIER (2 Docs Max)</span>
-        <button class='btn btn-gold btn-sm' id='btnOpenPay'>Unlock Lifetime ($10)</button>
-        <button class='btn btn-ghost btn-sm' id='btnPinSetup'>🔒 Vault PIN</button>
-        <button class='btn btn-ghost btn-sm' id='btnBackup'>💾 Backup</button>
-      </div>
-    </div>
-
-    <div class='main-grid'>
-      <div class='panel'>
-        <h2>1. Scan &amp; Authenticate Document</h2>
-        <div class='drop-zone' id='dropZone'>
-          <strong>Tap to Upload Document Image or Drag &amp; Drop</strong>
-          <p>Supports National IDs, Passports, Receipts, Certificates &amp; Contracts</p>
-          <input type='file' id='fileInput' accept='image/*' style='display:none;' />
-          <div class='capture-actions'>
-            <button type='button' class='btn btn-accent btn-sm' id='btnOpenCam'>📷 Use Live Camera</button>
-            <button type='button' class='btn btn-ghost btn-sm' id='btnUploadTrigger'>📁 Choose File</button>
-          </div>
-        </div>
-
-        <div class='preview-box'>
-          <span id='scanPlaceholder' style='color:var(--muted); font-size:0.88rem;'>No document scanned yet</span>
-          <canvas id='previewCanvas'></canvas>
-        </div>
-
-        <div class='filter-row' id='filterRow' style='display:none;'>
-          <button class='chip active' data-filter='original'>Original</button>
-          <button class='chip' data-filter='magic'>Magic Scan</button>
-          <button class='chip' data-filter='bw'>B&amp;W Ink</button>
-          <button class='chip' data-filter='bright'>Brighten</button>
-        </div>
-
-        <div class='form-row'>
-          <input type='text' id='docTitle' placeholder='Document Title (e.g. National ID)' />
-          <select id='docCategory'>
-            <option value='National ID'>National ID</option>
-            <option value='Passport'>Passport</option>
-            <option value='Certificate'>Certificate / Diploma</option>
-            <option value='Receipt'>Business Receipt</option>
-            <option value='Contract'>Contract / Land Title</option>
-          </select>
-        </div>
-        <div style='margin-bottom:12px;'>
-          <input type='text' id='docIdNum' placeholder='Optional ID / Reference No. (for format validation)' />
-        </div>
-
-        <button class='btn btn-primary' id='btnAnalyzeSave' style='width:100%; justify-content:center;'>
-          🛡️ Verify Authenticity &amp; Store in Vault
-        </button>
-
-        <div class='analysis-card' id='analysisCard'>
-          <div style='display:flex; justify-content:space-between; align-items:center;'>
-            <strong id='analysisStatus'>Screening Result</strong>
-            <strong id='analysisScore'>0%</strong>
-          </div>
-          <div id='analysisDetails' style='margin-top:8px;'></div>
-        </div>
-      </div>
-
-      <div class='panel'>
-        <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;'>
-          <h2 style='margin:0;'>2. Verified Document Vault (<span id='vaultCountBadge'>0</span>)</h2>
-          <span style='font-size:0.75rem; color:var(--muted);'>Only passed scans are stored</span>
-        </div>
-        <div class='form-row'>
-          <input type='text' id='searchDocs' placeholder='Search stored documents...' />
-          <select id='filterCatDocs'>
-            <option value=''>All Categories</option>
-            <option value='National ID'>National ID</option>
-            <option value='Passport'>Passport</option>
-            <option value='Certificate'>Certificate / Diploma</option>
-            <option value='Receipt'>Business Receipt</option>
-            <option value='Contract'>Contract / Land Title</option>
-          </select>
-        </div>
-        <div class='vault-grid' id='vaultGrid'></div>
-      </div>
-    </div>
+    </main>
+    <footer class="footer"><span>SmartDoc Vault <span aria-hidden="true">·</span> Local prototype</span><span>Keep your original documents safe.</span></footer>
   </div>
-
-  <div class='modal' id='cameraModal'>
-    <div class='modal-box'>
-      <h3 style='margin-bottom:12px;'>Live Document Scanner</h3>
-      <video id='videoEl' autoplay playsinline></video>
-      <div style='display:flex; gap:10px;'>
-        <button class='btn btn-primary' id='btnSnapCam' style='flex:1; justify-content:center;'>📸 Capture Scan</button>
-        <button class='btn btn-ghost' id='btnCloseCam'>Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div class='modal' id='payModal'>
-    <div class='modal-box'>
-      <h2 style='color:#fbbf24; margin-bottom:6px;'>Upgrade to SmartDoc Pro — $10</h2>
-      <p style='font-size:0.86rem; color:var(--muted); margin-bottom:14px; line-height:1.5;'>
-        Pay once, own forever. Unlock unlimited verified document storage, PDF/Print exports, and Vault PIN protection.
-      </p>
-      <div style='background:rgba(255,255,255,0.05); padding:12px; border-radius:12px; margin-bottom:14px; font-size:0.84rem; line-height:1.6;'>
-        <div>✓ Unlimited Encrypted Local Vault Storage</div>
-        <div>✓ Anti-Tamper &amp; Forgery Pre-Screening Engine</div>
-        <div>✓ HD Magic Scan &amp; Print-to-PDF Export</div>
-      </div>
-      <button class='btn btn-gold' id='btnSimulatePay' style='width:100%; justify-content:center; margin-bottom:12px; padding:12px;'>
-        💳 Pay $10 One-Time (Demo Checkout)
-      </button>
-      <div style='display:flex; gap:8px;'>
-        <input type='text' id='licenseInput' placeholder='Or enter License Key (try: SMART10)' />
-        <button class='btn btn-accent' id='btnApplyKey'>Activate</button>
-      </div>
-      <button class='btn btn-ghost btn-sm' id='btnClosePay' style='width:100%; justify-content:center; margin-top:12px;'>Close</button>
-    </div>
-  </div>
-
-  <div class='modal' id='pinModal'>
-    <div class='modal-box'>
-      <h3 style='margin-bottom:8px;'>Vault Privacy Lock</h3>
-      <p style='font-size:0.84rem; color:var(--muted); margin-bottom:12px;'>Enter your Vault PIN to access stored documents.</p>
-      <input type='password' id='pinInput' placeholder='Enter PIN...' style='margin-bottom:12px;' />
-      <button class='btn btn-primary' id='btnUnlockPin' style='width:100%; justify-content:center;'>Unlock Vault</button>
-    </div>
-  </div>
-
-  <div id='printArea'></div>
-
-  <script src="app-scan.js"></script>
-  <script src="app-vault.js"></script>
+  <div class="modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraHeading" aria-hidden="true"><div class="modal-box"><div class="modal-heading"><div><p class="eyebrow">CAPTURE</p><h2 id="cameraHeading">Camera scan</h2></div><button class="icon-button" id="btnCloseCam" type="button" aria-label="Close camera">×</button></div><p class="modal-copy">Keep the page flat and well lit for a clearer image.</p><video id="videoEl" autoplay playsinline aria-label="Live camera preview"></video><div class="modal-actions"><button class="btn btn-gold" id="btnSnapCam" type="button">Capture image</button><button class="btn btn-ghost" id="btnCancelCam" type="button">Cancel</button></div></div></div>
+  <div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payHeading" aria-hidden="true"><div class="modal-box"><div class="modal-heading"><div><p class="eyebrow">DEMO ONLY</p><h2 id="payHeading">SmartDoc Pro demo</h2></div><button class="icon-button" id="btnClosePayIcon" type="button" aria-label="Close Pro demo">×</button></div><p class="modal-copy">The free demo stores up to two documents. The controls below only simulate a Pro upgrade; no payment is processed and no licence is issued.</p><div class="feature-list"><div><span aria-hidden="true">✓</span> Higher demo storage limit</div><div><span aria-hidden="true">✓</span> Print-friendly document summaries</div><div><span aria-hidden="true">✓</span> Optional interface PIN prompt</div></div><button class="btn btn-gold full-button" id="btnSimulatePay" type="button">Simulate upgrade — no charge</button><div class="license-row"><label class="sr-only" for="licenseInput">Demo licence key</label><input type="text" id="licenseInput" placeholder="Demo key: SMART10" /><button class="btn btn-ghost" id="btnApplyKey" type="button">Try key</button></div><button class="text-button" id="btnClosePay" type="button">Close</button></div></div>
+  <div class="modal" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinHeading" aria-hidden="true"><div class="modal-box"><div class="modal-heading"><div><p class="eyebrow">INTERFACE ONLY</p><h2 id="pinHeading">Demo PIN lock</h2></div></div><p class="modal-copy">This PIN only hides the page until unlocked. It is saved in plain browser storage and does not encrypt or protect your files.</p><label class="field-label" for="pinInput">Enter PIN</label><input type="password" id="pinInput" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN" /><button class="btn btn-gold full-button" id="btnUnlockPin" type="button">Unlock this page</button></div></div>
+  <div id="printArea" aria-hidden="true"></div>
+  <script src="app-scan.js"></script><script src="app-vault.js"></script>
 </body>
 </html>
